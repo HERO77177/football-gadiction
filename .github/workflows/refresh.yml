@@ -3,10 +3,11 @@ name: Refresh data
 # Rebuilds the ratings and the page from the newest results, then commits them.
 # A push to the default branch is what republishes the site.
 #
-# The job refuses to commit data that has not moved: src/freshness.py compares
-# the newest match at the source, in the rebuild and in the repository. If the
-# rebuild did not advance, the job fails and opens an issue instead of quietly
-# republishing old numbers.
+# src/freshness.py compares the newest match at the source, in the rebuild and
+# in the repository. A quiet week, where no source has anything newer than the
+# committed data, is a green run that commits nothing. The job fails and opens
+# an issue only when a source holds results the rebuild failed to use, or when
+# the cross-check disagrees with football-data.org.
 
 on:
   schedule:
@@ -47,7 +48,7 @@ jobs:
         if: env.FOOTBALL_DATA_API_KEY != ''
         run: python3 src/crosscheck.py
 
-      - name: Refuse to publish data that has not advanced
+      - name: Refuse to publish when the rebuild is behind its source
         run: |
           set +e
           python3 src/freshness.py | tee /tmp/freshness.txt
@@ -60,7 +61,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit "$code"
 
-      - name: Open an issue when the data did not advance
+      - name: Open an issue when the refresh fails
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,11 +71,11 @@ jobs:
           else
             body="The refresh failed before the freshness check. See the run log."
           fi
-          existing=$(gh issue list --state open --search 'in:title "Data has not advanced"' --json number --jq '.[0].number // empty')
+          existing=$(gh issue list --state open --search 'in:title "The rebuild is behind its source"' --json number --jq '.[0].number // empty')
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body "$body"
           else
-            gh issue create --title "Data has not advanced" --body "$body"
+            gh issue create --title "The rebuild is behind its source" --body "$body"
           fi
 
       - name: Commit the rebuilt files
