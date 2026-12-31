@@ -1,16 +1,19 @@
 # Copyright 2026 M. K. Gad | https://github.com/HERO77177/football-gadiction
-"""Freshness guard: refuses to republish data that has not moved.
+"""Freshness guard: fails when the rebuild is behind its source.
 
 Compares three dates for each dataset:
   source  the newest match in the file refresh.sh just downloaded
   built   the newest match the rebuild actually used (app/data_*.json "end")
   commit  the newest match already in the repository
 
-Exit 0 only when the rebuild advanced. Exit 1 when the source has newer
-matches than the rebuild (the pipeline is lagging), or when nothing advanced
-at all (the source itself has stopped). The workflow turns a non-zero exit
-into a failing job and an issue, so the site can never quietly keep serving
-old numbers.
+Three outcomes:
+  source newer than built   the rebuild missed results that exist: FAIL
+  built newer than commit   new results went in: fine, commit them
+  neither                   quiet week, nothing new anywhere: fine, commit nothing
+
+A quiet week is a green run. The guard only speaks up when the source has
+results the rebuild failed to use, so a red run always means something is
+actually wrong.
 """
 import json, os, subprocess, sys
 
@@ -45,7 +48,7 @@ def committed_date(name):
 
 
 def main():
-    problems, rows = [], []
+    problems, rows, advanced = [], [], []
     for name, (filename, column) in SETS.items():
         built = built_date(name)
         committed = committed_date(name)
@@ -54,20 +57,22 @@ def main():
         rows.append((name, source, built, committed))
         if source and built and source > built:
             problems.append('%s: the source has matches to %s but the rebuild only used %s' % (name, source, built))
-        elif committed and built and built <= committed:
-            if source and source > committed:
-                problems.append('%s: the source has matches to %s but the rebuild is stuck at %s' % (name, source, committed))
-            else:
-                problems.append('%s: nothing new at the source since %s' % (name, committed))
+        elif committed and built and built < committed:
+            problems.append('%s: the rebuild is older than what is committed (%s before %s)' % (name, built, committed))
+        elif built and committed and built > committed:
+            advanced.append(name)
     print('%-6s %-12s %-12s %-12s' % ('set', 'source', 'built', 'committed'))
     for name, source, built, committed in rows:
         print('%-6s %-12s %-12s %-12s' % (name, source or '-', built or '-', committed or '-'))
     if problems:
-        print('\nDATA HAS NOT ADVANCED')
+        print('\nTHE REBUILD IS BEHIND ITS SOURCE')
         for p in problems:
             print(' - ' + p)
         return 1
-    print('\nData advanced. Safe to publish.')
+    if advanced:
+        print('\nNew results in: %s. Safe to commit.' % ', '.join(advanced))
+    else:
+        print('\nNothing new at any source. Nothing to commit.')
     return 0
 
 
