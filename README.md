@@ -2,6 +2,8 @@
 
 A football match forecaster for national teams and European clubs. Pick two teams and it shows the chance of a home win, a draw and an away win, the likely scores, the chance of three or more goals and of both teams scoring, each team's rating history, and the backtest behind the numbers.
 
+**Live at https://gadiction.pages.dev**
+
 Everything runs in the browser. **No API key, no account and no server:** every forecast is computed locally from the two ratings files in `app/`. The page's only outside request is its web fonts from Google Fonts.
 
 ## Run it locally
