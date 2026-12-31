@@ -12,6 +12,10 @@ on:
         description: "0 = off; otherwise how far a club's rating is pulled toward its new division when it is promoted or relegated, e.g. 0.35"
         required: false
         default: "0"
+      shrink:
+        description: "0 = off; otherwise how far a club's rating is pulled toward its division baseline at the start of a new season, e.g. 0.15"
+        required: false
+        default: "0"
 
 permissions:
   contents: read
@@ -21,6 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       REANCHOR: ${{ inputs.reanchor }}
+      SHRINK: ${{ inputs.shrink }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
