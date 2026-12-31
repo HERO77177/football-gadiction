@@ -88,4 +88,6 @@ jobs:
             exit 0
           fi
           git commit -m "Weekly data refresh: rebuilt ratings and page"
+          # A commit made by hand while this job runs would otherwise reject the push.
+          git pull --rebase origin "${GITHUB_REF_NAME:-main}"
           git push
