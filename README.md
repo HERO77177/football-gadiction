@@ -10,16 +10,6 @@ A football match forecaster. Pick two national teams or two European clubs and i
 
 Choose two teams, say whether the first one is at home, and what kind of match it is. The page shows the home, draw and away chances on a pitch, the expected goals, the chance of three or more goals, the chance both teams score, the five most likely scorelines, every scoreline up to five goals, a rating history for both teams since 2008, the signals that moved the forecast, and the tests the model went through. For clubs you can enter bookmaker odds and the forecast blends them in.
 
-A football match forecaster. Pick two national teams or two European clubs and it shows the chance of each result, the likely scores, and the evidence behind the numbers.
-
-**Live at https://gadiction.pages.dev**
-
-![Football Gadiction on gadiction.pages.dev, forecasting Brazil v Argentina](docs/preview.png)
-
-## What it does
-
-Choose two teams, say whether the first one is at home, and what kind of match it is. The page shows the home, draw and away chances on a pitch, the expected goals, the chance of three or more goals, the chance both teams score, the five most likely scorelines, every scoreline up to five goals, a rating history for both teams since 2008, the signals that moved the forecast, and the tests the model went through. For clubs you can enter bookmaker odds and the forecast blends them in.
-
 `node app/predict.js` gives the same numbers as JSON for a single match.
 
 ## How the model works
