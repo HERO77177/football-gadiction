@@ -1,0 +1,17 @@
+data,candidate,logloss_change,lo,hi,blocks_better,rps_change,passes
+club,"short-term form (30-day decay, streak, last 10)",-0.00043,-0.00065,-0.00022,4,-0.00013,True
+club,"over/under-performance of rating, last 10",-0.00012,-0.00022,-1e-05,4,-4e-05,True
+club,rest days and congestion,2e-05,-5e-05,8e-05,1,0.0,False
+club,head-to-head record,-0.0,-5e-05,5e-05,2,-0.0,False
+club,Psychohistory memory (decaying shock after heavy wins/losses),-9e-05,-0.00019,1e-05,3,-3e-05,False
+club,"team life cycle (rating against its own 1, 2, 4, 8-year past and peak)",-0.00066,-0.00096,-0.00036,4,-0.00024,True
+club,"calendar cycles (Kondratiev 52y, Juglar 9y, World Cup 4y)",0.0009,0.00053,0.00128,0,0.00022,False
+club,rating certainty (matches played),8e-05,-3e-05,0.00019,0,2e-05,False
+club,shots-on-target ratings (xG stand-in),-0.00101,-0.0013,-0.00072,4,-0.00035,True
+club,ClubElo ratings (include cups and Europe),-0.00091,-0.00128,-0.00051,4,-0.00026,True
+club,"recency weighting, half-life 8y",-1e-05,-4e-05,2e-05,1,-1e-05,False
+club,"recency weighting, half-life 16y",-1e-05,-3e-05,0.0,3,-0.0,False
+club,training window: last 10 years only,-1e-05,-5e-05,3e-05,2,-1e-05,False
+club,"gradient-boosted trees on every feature, alone",-0.00254,-0.00312,-0.00194,4,-0.00082,True
+club,stack: core + trees (Psychohistory past-only blend),-0.00217,-0.00251,-0.00183,4,-0.00066,True
+club,stack: core + trees on core features only,-0.00016,-0.00035,3e-05,4,-5e-05,False

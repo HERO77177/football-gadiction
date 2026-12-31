@@ -1,0 +1,22 @@
+Football Gadiction
+Copyright 2026 M. K. Gad
+
+Developed by M. K. Gad
+https://github.com/HERO77177/football-gadiction
+
+If you use, deploy, modify or fork Football Gadiction, or a substantial part
+of it, please credit M. K. Gad and link to
+https://github.com/HERO77177/football-gadiction.
+
+The ratings and the page are built from public data:
+  Mart Jurisoo, International football results (martj42/international_results)
+  Adam Gabor, Club Football Match Data (xgabora/Club-Football-Match-Data),
+    which draws on Football-Data.co.uk and ClubElo
+  Global Macro Database (KMueller-Lab/Global-Macro-Database)
+Those sources keep their own terms. Check them before commercial use.
+
+Apache License 2.0, section 4(d): if the work includes a NOTICE file, any
+derivative work you distribute must include a readable copy of the
+attribution notices it contains. Keep this file with your copy.
+
+Licensed under the Apache License, Version 2.0. See LICENSE.

@@ -1,0 +1,11 @@
+// Copyright 2026 M. K. Gad | https://github.com/HERO77177/football-gadiction
+// node predict.js "egypt" "morocco" [--neutral] [--friendly|--finals] [--odds 2.1,3.4,3.6]     prints JSON
+const fs=require('fs'),p=require('path'),Q=require('./engine.js'),D=k=>Q.init(JSON.parse(fs.readFileSync(p.join(__dirname,`data_${k}.json`)))),AL=JSON.parse(fs.readFileSync(p.join(__dirname,'../src/aliases.json')));
+const a=process.argv.slice(2),fl=a.filter(x=>x.startsWith('--')),oi=a.indexOf('--odds'),odds=oi>=0?a[oi+1].split(',').map(Number):null,t=a.filter((x,i)=>!x.startsWith('--')&&i!==oi+1||(oi<0&&!x.startsWith('--')));
+const n=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0652]/g,'').replace(/[أإآ]/g,'ا').replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim(),lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]};
+const find=(M,k,q)=>{let b=[0,-1];M.teams.forEach((T,i)=>{for(const x of[T[0],...(AL[k][T[0]]||[])]){const u=n(x),s=n(q),v=u===s?1:1-lev(u,s)/Math.max(u.length,s.length);if(v>b[0])b=[v,i]}});return b};
+if(t.length<2){console.error('Give two team names.');process.exit(1)}
+let best=null;for(const k of['intl','club']){const M=D(k),x=find(M,k,t[0]),y=find(M,k,t[1]),s=Math.min(x[0],y[0]);if(!best||s>best.s)best={s,k,M,i:x[1],j:y[1]}}
+if(best.s<.6||best.i===best.j){console.error('Team not found. Closest: '+best.M.teams[best.i][0]+', '+best.M.teams[best.j][0]);process.exit(1)}
+const r=Q.predict(best.M,best.i,best.j,{neutral:fl.includes('--neutral'),kind:fl.includes('--friendly')?'fr':fl.includes('--finals')?'big':'q',odds}),f=v=>+v.toFixed(3);if(!r){console.error('No cross-country rating for one of these clubs.');process.exit(1)}
+console.log(JSON.stringify({home:best.M.teams[best.i][0],away:best.M.teams[best.j][0],name_match:f(best.s),ratings_to:best.M.end,home_win:f(r.p[0]),draw:f(r.p[1]),away_win:f(r.p[2]),expected_goals:[f(r.e1),f(r.e2)],over_2_5:f(r.over),both_score:f(r.btts),likely_scores:r.scores.map(s=>[s[0]+'-'+s[1],f(s[2])]),...(r.adv?{home_goes_through_if_knockout:f(r.adv)}:{}),blended_with_odds:!!r.market,backtested:!r.cross},null,1));

@@ -1,0 +1,160 @@
+{
+ "test": [
+  2019,
+  "2026-09-03"
+ ],
+ "models": {
+  "v6 engine": {
+   "n": 56686,
+   "logloss": 1.0136,
+   "rps": 0.2079,
+   "accuracy": 0.4925,
+   "calib_err": 0.0061
+  },
+  "rating core only": {
+   "n": 56686,
+   "logloss": 1.0165,
+   "rps": 0.2088,
+   "accuracy": 0.4914,
+   "calib_err": 0.0093
+  },
+  "Elo rating only": {
+   "n": 56686,
+   "logloss": 1.0186,
+   "rps": 0.2094,
+   "accuracy": 0.4896,
+   "calib_err": 0.0117
+  },
+  "always the average result": {
+   "n": 56686,
+   "logloss": 1.0772,
+   "rps": 0.2293,
+   "accuracy": 0.431,
+   "calib_err": 0.0151
+  },
+  "engine.py (your earlier files)": {
+   "n": 12000,
+   "logloss": 1.034,
+   "rps": 0.2151,
+   "accuracy": 0.4851,
+   "calib_err": 0.0146
+  },
+  "v5.1 app (my last version)": {
+   "n": 12000,
+   "logloss": 1.0594,
+   "rps": 0.2237,
+   "accuracy": 0.4509,
+   "calib_err": 0.0239
+  }
+ },
+ "diff_vs_v6": {
+  "rating core only": {
+   "n": 56686,
+   "change": -0.0029,
+   "ci": [
+    -0.0034,
+    -0.0023
+   ],
+   "v6_logloss_same_matches": 1.0136,
+   "v6_accuracy_same_matches": 0.4925
+  },
+  "Elo rating only": {
+   "n": 56686,
+   "change": -0.005,
+   "ci": [
+    -0.0059,
+    -0.0041
+   ],
+   "v6_logloss_same_matches": 1.0136,
+   "v6_accuracy_same_matches": 0.4925
+  },
+  "always the average result": {
+   "n": 56686,
+   "change": -0.0636,
+   "ci": [
+    -0.0665,
+    -0.0604
+   ],
+   "v6_logloss_same_matches": 1.0136,
+   "v6_accuracy_same_matches": 0.4925
+  },
+  "engine.py (your earlier files)": {
+   "n": 12000,
+   "change": -0.0214,
+   "ci": [
+    -0.0266,
+    -0.0165
+   ],
+   "v6_logloss_same_matches": 1.0126,
+   "v6_accuracy_same_matches": 0.4951
+  },
+  "v5.1 app (my last version)": {
+   "n": 12000,
+   "change": -0.0469,
+   "ci": [
+    -0.0523,
+    -0.0416
+   ],
+   "v6_logloss_same_matches": 1.0126,
+   "v6_accuracy_same_matches": 0.4951
+  }
+ },
+ "weights": {
+  "2024": [
+   0.526,
+   0.458,
+   -0.013,
+   -0.016
+  ],
+  "2025": [
+   0.529,
+   0.456,
+   -0.011,
+   -0.012
+  ],
+  "2026": [
+   0.52,
+   0.463,
+   -0.013,
+   -0.016
+  ]
+ },
+ "by_confidence": [
+  {
+   "band": "33-40%",
+   "n": 12935,
+   "said": 0.375,
+   "happened": 0.374
+  },
+  {
+   "band": "40-50%",
+   "n": 21809,
+   "said": 0.446,
+   "happened": 0.443
+  },
+  {
+   "band": "50-60%",
+   "n": 12322,
+   "said": 0.545,
+   "happened": 0.539
+  },
+  {
+   "band": "60-70%",
+   "n": 5382,
+   "said": 0.643,
+   "happened": 0.648
+  },
+  {
+   "band": "70-80%",
+   "n": 2948,
+   "said": 0.746,
+   "happened": 0.74
+  },
+  {
+   "band": "80-90%",
+   "n": 1276,
+   "said": 0.839,
+   "happened": 0.849
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+name: Refresh data
+
+# Rebuilds the ratings and the page from the newest results, then commits them.
+# A push to the default branch is what republishes the site.
+#
+# The job refuses to commit data that has not moved: src/freshness.py compares
+# the newest match at the source, in the rebuild and in the repository. If the
+# rebuild did not advance, the job fails and opens an issue instead of quietly
+# republishing old numbers.
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"   # Mondays, 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # Free tier of football-data.org, used only to cross-check the
+      # international results. It never reaches the repository.
+      FOOTBALL_DATA_API_KEY: ${{ secrets.FOOTBALL_DATA_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install requirements
+        run: pip install -r requirements.txt
+
+      - name: Download results, refit, rebuild the page
+        run: sh refresh.sh
+
+      - name: Cross-check the internationals against football-data.org
+        if: env.FOOTBALL_DATA_API_KEY != ''
+        run: python3 src/crosscheck.py
+
+      - name: Refuse to publish data that has not advanced
+        run: |
+          set +e
+          python3 src/freshness.py | tee /tmp/freshness.txt
+          code=${PIPESTATUS[0]}
+          {
+            echo "### Data freshness"
+            echo '```'
+            cat /tmp/freshness.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+
+      - name: Open an issue when the data did not advance
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f /tmp/freshness.txt ]; then
+            body=$(cat /tmp/freshness.txt)
+          else
+            body="The refresh failed before the freshness check. See the run log."
+          fi
+          existing=$(gh issue list --state open --search 'in:title "Data has not advanced"' --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "Data has not advanced" --body "$body"
+          fi
+
+      - name: Commit the rebuilt files
+        run: |
+          git config user.name "football-gadiction"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A app out
+          if git diff --cached --quiet; then
+            echo "No change in the rebuilt files."
+            exit 0
+          fi
+          git commit -m "Weekly data refresh: rebuilt ratings and page"
+          git push

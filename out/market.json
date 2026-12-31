@@ -1,0 +1,373 @@
+{
+ "engine_impossible": [
+  312,
+  8808,
+  -28.16,
+  19.39
+ ],
+ "engine_repaired": {
+  "n": 8808,
+  "logloss": 1.0124,
+  "rps": 0.2051,
+  "accuracy": 0.5188,
+  "calib_err": 0.0594
+ },
+ "slices_intl": {
+  "World Cup 2026": {
+   "n": 104,
+   "logloss": 0.8418,
+   "rps": 0.1564,
+   "accuracy": 0.6635,
+   "calib_err": 0.1128,
+   "favourite_expected": 0.599
+  },
+  "World Cup finals 2018-2026": {
+   "n": 232,
+   "logloss": 0.9417,
+   "rps": 0.1892,
+   "accuracy": 0.5905,
+   "calib_err": 0.0689,
+   "favourite_expected": 0.573
+  },
+  "Continental finals 2018-2026": {
+   "n": 635,
+   "logloss": 0.8847,
+   "rps": 0.1669,
+   "accuracy": 0.5921,
+   "calib_err": 0.0375,
+   "favourite_expected": 0.598
+  },
+  "Friendlies": {
+   "n": 2342,
+   "logloss": 0.9054,
+   "rps": 0.1757,
+   "accuracy": 0.5794,
+   "calib_err": 0.0225,
+   "favourite_expected": 0.572
+  },
+  "Qualifiers and Nations League": {
+   "n": 4492,
+   "logloss": 0.8136,
+   "rps": 0.1579,
+   "accuracy": 0.636,
+   "calib_err": 0.0183,
+   "favourite_expected": 0.632
+  }
+ },
+ "market": {
+  "v6 engine": {
+   "n": 56593,
+   "logloss": 1.0139,
+   "rps": 0.208,
+   "accuracy": 0.4921,
+   "calib_err": 0.0061
+  },
+  "Bet365 odds": {
+   "n": 56593,
+   "logloss": 1.003,
+   "rps": 0.2044,
+   "accuracy": 0.5024,
+   "calib_err": 0.0118
+  },
+  "v6 + odds blend": {
+   "n": 56593,
+   "logloss": 1.0027,
+   "rps": 0.2044,
+   "accuracy": 0.5025,
+   "calib_err": 0.0053
+  },
+  "odds recalibrated": {
+   "n": 56593,
+   "logloss": 1.0023,
+   "rps": 0.2043,
+   "accuracy": 0.5023,
+   "calib_err": 0.0071
+  },
+  "v6 minus odds": [
+   0.01093,
+   0.00969,
+   0.0122
+  ],
+  "blend minus odds": [
+   -0.00027,
+   -0.00055,
+   4e-05
+  ],
+  "blend minus recalibrated odds": [
+   0.00044,
+   0.00024,
+   0.00065
+  ],
+  "blend weights 2026 (v6, odds)": [
+   0.134,
+   0.965,
+   -0.016,
+   0.023
+  ]
+ },
+ "betting": {
+  "dev 2010-2018 | v6 | Bet365 | edge>0%": {
+   "bets": 51371,
+   "roi": -0.0678,
+   "ci": [
+    -0.0813,
+    -0.0535
+   ],
+   "claimed_edge": 0.13
+  },
+  "dev 2010-2018 | v6 | Bet365 | edge>5%": {
+   "bets": 33081,
+   "roi": -0.0735,
+   "ci": [
+    -0.091,
+    -0.0554
+   ],
+   "claimed_edge": 0.188
+  },
+  "dev 2010-2018 | v6 | Bet365 | edge>10%": {
+   "bets": 21422,
+   "roi": -0.0727,
+   "ci": [
+    -0.0985,
+    -0.0458
+   ],
+   "claimed_edge": 0.251
+  },
+  "dev 2010-2018 | v6 | best of ~17 bookmakers | edge>0%": {
+   "bets": 67341,
+   "roi": -0.0252,
+   "ci": [
+    -0.0379,
+    -0.012
+   ],
+   "claimed_edge": 0.162
+  },
+  "dev 2010-2018 | v6 | best of ~17 bookmakers | edge>5%": {
+   "bets": 51202,
+   "roi": -0.0258,
+   "ci": [
+    -0.041,
+    -0.0106
+   ],
+   "claimed_edge": 0.205
+  },
+  "dev 2010-2018 | v6 | best of ~17 bookmakers | edge>10%": {
+   "bets": 34624,
+   "roi": -0.0271,
+   "ci": [
+    -0.0471,
+    -0.0057
+   ],
+   "claimed_edge": 0.268
+  },
+  "dev 2010-2018 | blend | Bet365 | edge>0%": {
+   "bets": 12839,
+   "roi": -0.0594,
+   "ci": [
+    -0.0813,
+    -0.0358
+   ],
+   "claimed_edge": 0.024
+  },
+  "dev 2010-2018 | blend | Bet365 | edge>5%": {
+   "bets": 1356,
+   "roi": -0.0702,
+   "ci": [
+    -0.1542,
+    0.0191
+   ],
+   "claimed_edge": 0.094
+  },
+  "dev 2010-2018 | blend | Bet365 | edge>10%": {
+   "bets": 350,
+   "roi": -0.2769,
+   "ci": [
+    -0.4497,
+    -0.0898
+   ],
+   "claimed_edge": 0.173
+  },
+  "dev 2010-2018 | blend | best of ~17 bookmakers | edge>0%": {
+   "bets": 62261,
+   "roi": -0.0141,
+   "ci": [
+    -0.028,
+    -0.0002
+   ],
+   "claimed_edge": 0.045
+  },
+  "dev 2010-2018 | blend | best of ~17 bookmakers | edge>5%": {
+   "bets": 18032,
+   "roi": -0.0185,
+   "ci": [
+    -0.049,
+    0.0118
+   ],
+   "claimed_edge": 0.098
+  },
+  "dev 2010-2018 | blend | best of ~17 bookmakers | edge>10%": {
+   "bets": 4798,
+   "roi": -0.0283,
+   "ci": [
+    -0.1097,
+    0.0536
+   ],
+   "claimed_edge": 0.178
+  },
+  "test 2019-2026 | v6 | Bet365 | edge>0%": {
+   "bets": 40912,
+   "roi": -0.0852,
+   "ci": [
+    -0.1012,
+    -0.0685
+   ],
+   "claimed_edge": 0.117
+  },
+  "test 2019-2026 | v6 | Bet365 | edge>5%": {
+   "bets": 25797,
+   "roi": -0.0979,
+   "ci": [
+    -0.1188,
+    -0.0772
+   ],
+   "claimed_edge": 0.171
+  },
+  "test 2019-2026 | v6 | Bet365 | edge>10%": {
+   "bets": 16150,
+   "roi": -0.117,
+   "ci": [
+    -0.1452,
+    -0.0891
+   ],
+   "claimed_edge": 0.23
+  },
+  "test 2019-2026 | v6 | best of ~17 bookmakers | edge>0%": {
+   "bets": 54312,
+   "roi": -0.0316,
+   "ci": [
+    -0.0467,
+    -0.0155
+   ],
+   "claimed_edge": 0.146
+  },
+  "test 2019-2026 | v6 | best of ~17 bookmakers | edge>5%": {
+   "bets": 40424,
+   "roi": -0.0386,
+   "ci": [
+    -0.0589,
+    -0.0186
+   ],
+   "claimed_edge": 0.187
+  },
+  "test 2019-2026 | v6 | best of ~17 bookmakers | edge>10%": {
+   "bets": 26809,
+   "roi": -0.0409,
+   "ci": [
+    -0.0667,
+    -0.0153
+   ],
+   "claimed_edge": 0.245
+  },
+  "test 2019-2026 | blend | Bet365 | edge>0%": {
+   "bets": 2775,
+   "roi": -0.0395,
+   "ci": [
+    -0.0748,
+    -0.0062
+   ],
+   "claimed_edge": 0.013
+  },
+  "test 2019-2026 | blend | Bet365 | edge>5%": {
+   "bets": 88,
+   "roi": 0.077,
+   "ci": [
+    -0.2864,
+    0.4846
+   ],
+   "claimed_edge": 0.078
+  },
+  "test 2019-2026 | blend | Bet365 | edge>10%": {
+   "bets": 14,
+   "roi": 0.6864,
+   "ci": [
+    -0.6257,
+    2.2243
+   ],
+   "claimed_edge": 0.129
+  },
+  "test 2019-2026 | blend | best of ~17 bookmakers | edge>0%": {
+   "bets": 38180,
+   "roi": 0.0015,
+   "ci": [
+    -0.0131,
+    0.0166
+   ],
+   "claimed_edge": 0.024
+  },
+  "test 2019-2026 | blend | best of ~17 bookmakers | edge>5%": {
+   "bets": 3618,
+   "roi": -0.0182,
+   "ci": [
+    -0.084,
+    0.0506
+   ],
+   "claimed_edge": 0.082
+  },
+  "test 2019-2026 | blend | best of ~17 bookmakers | edge>10%": {
+   "bets": 632,
+   "roi": -0.0947,
+   "ci": [
+    -0.2631,
+    0.0858
+   ],
+   "claimed_edge": 0.161
+  }
+ },
+ "leagues": {
+  "Premier League": {
+   "n": 2860,
+   "logloss": 0.9782,
+   "rps": 0.2023,
+   "accuracy": 0.5322,
+   "calib_err": 0.0203,
+   "odds_logloss": 0.9644,
+   "odds_acc": 0.5458
+  },
+  "La Liga": {
+   "n": 2902,
+   "logloss": 0.9815,
+   "rps": 0.1963,
+   "accuracy": 0.5276,
+   "calib_err": 0.0211,
+   "odds_logloss": 0.971,
+   "odds_acc": 0.5376
+  },
+  "Serie A": {
+   "n": 2869,
+   "logloss": 0.9727,
+   "rps": 0.1941,
+   "accuracy": 0.5396,
+   "calib_err": 0.0161,
+   "odds_logloss": 0.9645,
+   "odds_acc": 0.5417
+  },
+  "Bundesliga": {
+   "n": 2304,
+   "logloss": 0.9854,
+   "rps": 0.2014,
+   "accuracy": 0.5256,
+   "calib_err": 0.0232,
+   "odds_logloss": 0.972,
+   "odds_acc": 0.5312
+  },
+  "Ligue 1": {
+   "n": 2556,
+   "logloss": 1.002,
+   "rps": 0.2063,
+   "accuracy": 0.5141,
+   "calib_err": 0.0256,
+   "odds_logloss": 0.9882,
+   "odds_acc": 0.5219
+  }
+ }
+}
