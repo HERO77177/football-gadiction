@@ -46,6 +46,9 @@ if __name__=='__main__':
         if name=='matches the fill added': b['dates']=[str(x.date[g].min().date()),str(x.date[g].max().date())]
         R['slices'][name]=b
     json.dump(R,open('../out/noodds_club.json','w'),indent=1)
+    rows=pd.DataFrame({'i':np.arange(len(x)),'date':x.date.dt.strftime('%Y-%m-%d'),'h':x.h.values,'a':x.a.values,'y':y,
+                       'ph':P['v6 engine'][:,0],'pd':P['v6 engine'][:,1],'pa':P['v6 engine'][:,2]})
+    rows.to_csv('../out/noodds_rows.csv',index=False)
     for name,b in R['slices'].items():
         v=b['models'].get('v6 engine',{}); a=b['models'].get('always the average result',{}); c=b['models'].get('rating core only',{})
         print('NOODDS | %s | n %d | v6 logloss %s rps %s accuracy %s calib %s | average-result logloss %s | core logloss %s'
