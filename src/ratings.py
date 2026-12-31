@@ -3,7 +3,8 @@
 import numpy as np, pandas as pd, math, os
 from collections import defaultdict, deque
 CACHE=os.environ.get('QA_DATA','../../cache')
-REANCHOR=float(os.environ.get('REANCHOR') or .35)   # when a club changes division, pull its rating this far toward the new division's baseline (0.35 measured better than off on every slice; set REANCHOR=0 to switch it off)
+REANCHOR=float(os.environ.get('REANCHOR') or 0)   # when a club changes division, pull its rating this far toward the new division's baseline. Tested at 0.35: better on every slice, but every week-blocked interval straddled zero, so it stays off until the evidence is bigger
+SHRINK=float(os.environ.get('SHRINK') or 0)   # at the start of a new season, pull a club's rating this far toward its division baseline: squad turnover is invisible over the summer
 ELO_K={'wc':60,'cont':50,'qual':40,'other':30,'fr':20}
 def kind(t):
     if t=='Friendly': return 'fr'
@@ -28,7 +29,14 @@ class Team:
         s.elo=elo; s.a=off; s.d=off; s.sa=off*.8; s.sd=off*.8; s.n=0; s.ns=0; s.last=None; s.rec=deque(maxlen=60); s.eh=[]; s.ms={8:elo}; s.lastbad=None; s.lastbig=None
 def build(d,P,club=False,state=False):
     T={}; H2H=defaultdict(lambda:deque(maxlen=10)); mu=defaultdict(lambda:math.log(1.32)); ha=defaultdict(lambda:.25); smu=defaultdict(lambda:math.log(4.4)); sha=defaultdict(lambda:.2); out=[]
-    LASTLG={}
+    LASTLG={}; LASTSEASON={}
+    def season_of(day): return day.year if day.month>=7 else day.year-1
+    def summer(k,lg,day):
+        s=season_of(day)
+        if SHRINK>0 and club and k in T and LASTSEASON.get(k) is not None and LASTSEASON[k]!=s:
+            t=T[k]; base=1500-120*TIER.get(lg,0); off=-.18*TIER.get(lg,0)
+            t.elo+=SHRINK*(base-t.elo); t.a+=SHRINK*(off-t.a); t.d+=SHRINK*(off-t.d)
+        LASTSEASON[k]=s
     def tm(k,lg):
         if k not in T:
             t=TIER.get(lg,0) if club else 1; T[k]=Team(1500-120*t if club else 1400,(-.18*t if club else -.35))
@@ -90,7 +98,7 @@ def build(d,P,club=False,state=False):
     for i,row in enumerate(d[col].itertuples(index=False,name=None)):
         h,a,hg,ag,neu,kd,lg,day=row[:8]; hs,as_=(row[8],row[9]) if club else (math.nan,math.nan)
         if day!=cur: flush(); cur=day
-        A,B=tm(h,lg),tm(a,lg); H=0. if neu else 1.
+        summer(h,lg,day); summer(a,lg,day); A,B=tm(h,lg),tm(a,lg); H=0. if neu else 1.
         eh=1/(1+10**((B.elo-A.elo-P['hadv']*H)/400)); lh=math.exp(max(-3,min(1.9,mu[lg]+ha[lg]*H/2+A.a-B.d))); la=math.exp(max(-3,min(1.9,mu[lg]-ha[lg]*H/2+B.a-A.d)))
         slh=math.exp(max(-1,min(3,smu[lg]+sha[lg]/2+A.sa-B.sd))); sla=math.exp(max(-1,min(3,smu[lg]-sha[lg]/2+B.sa-A.sd)))
         if day.year>=P['from']:
