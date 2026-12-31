@@ -3,7 +3,7 @@
 import numpy as np, pandas as pd, math, os
 from collections import defaultdict, deque
 CACHE=os.environ.get('QA_DATA','../../cache')
-REANCHOR=float(os.environ.get('REANCHOR') or 0)   # when a club changes division, pull its rating this far toward the new division's baseline
+REANCHOR=float(os.environ.get('REANCHOR') or .35)   # when a club changes division, pull its rating this far toward the new division's baseline (0.35 measured better than off on every slice; set REANCHOR=0 to switch it off)
 ELO_K={'wc':60,'cont':50,'qual':40,'other':30,'fr':20}
 def kind(t):
     if t=='Friendly': return 'fr'
