@@ -7,6 +7,11 @@ name: Backtest
 
 on:
   workflow_dispatch:
+    inputs:
+      xg:
+        description: "1 = feed real xG into the rating targets where the source has it"
+        required: false
+        default: "0"
 
 permissions:
   contents: read
@@ -14,6 +19,8 @@ permissions:
 jobs:
   backtest:
     runs-on: ubuntu-latest
+    env:
+      XG: ${{ inputs.xg }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
