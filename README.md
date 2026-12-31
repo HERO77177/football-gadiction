@@ -10,6 +10,16 @@ A football match forecaster. Pick two national teams or two European clubs and i
 
 Choose two teams, say whether the first one is at home, and what kind of match it is. The page shows the home, draw and away chances on a pitch, the expected goals, the chance of three or more goals, the chance both teams score, the five most likely scorelines, every scoreline up to five goals, a rating history for both teams since 2008, the signals that moved the forecast, and the tests the model went through. For clubs you can enter bookmaker odds and the forecast blends them in.
 
+A football match forecaster. Pick two national teams or two European clubs and it shows the chance of each result, the likely scores, and the evidence behind the numbers.
+
+**Live at https://gadiction.pages.dev**
+
+![Football Gadiction on gadiction.pages.dev, forecasting Brazil v Argentina](docs/preview.png)
+
+## What it does
+
+Choose two teams, say whether the first one is at home, and what kind of match it is. The page shows the home, draw and away chances on a pitch, the expected goals, the chance of three or more goals, the chance both teams score, the five most likely scorelines, every scoreline up to five goals, a rating history for both teams since 2008, the signals that moved the forecast, and the tests the model went through. For clubs you can enter bookmaker odds and the forecast blends them in.
+
 `node app/predict.js` gives the same numbers as JSON for a single match.
 
 ## How the model works
@@ -24,7 +34,7 @@ All of it was tested walk-forward: to forecast a season, the models were fitted 
 
 International results come from Mart Jurisoo's [international_results](https://github.com/martj42/international_results), every international match since 1872. The copy in this repository runs to 17 November 2026, which is the newest international match there is; the next window is March 2027.
 
-Club results come from Adam Gabor's [Club-Football-Match-Data](https://github.com/xgabora/Club-Football-Match-Data), which draws on Football-Data.co.uk and ClubElo. The copy here runs to 3 September 2026. That source has not been updated since early September, so the club forecasts are about four months behind the real season. Its own upstream, Football-Data.co.uk, already carries 2026/27 league results to 31 October 2026; reading that directly is the next change worth making.
+Club results come from Adam Gabor's [Club-Football-Match-Data](https://github.com/xgabora/Club-Football-Match-Data), which draws on Football-Data.co.uk and ClubElo. That aggregate has not been pushed since early September 2026, so on its own it stops there while the season carries on. `src/clubfill.py` closes the gap: after the aggregate is downloaded it appends the matches the aggregate is missing straight from [Football-Data.co.uk](https://www.football-data.co.uk/englandm.php), which is the same upstream and updates every week. Team names and division codes match exactly, so a club keeps one identity and one rating. The ClubElo columns are not in those files, so the appended matches carry no ClubElo value, which the model treats as a flag rather than a hole. The copy in this repository runs to 28 December 2026.
 
 Economic indicators come from the [Global Macro Database](https://github.com/KMueller-Lab/Global-Macro-Database), and feed one national-team signal that survived testing, country size and wealth.
 
