@@ -27,9 +27,12 @@ if __name__=='__main__':
     x,P,lin,allf=pickle.load(open(f'{CACHE}/test_club.pkl','rb')); y=outcome(x); Y=x.date.dt.year.values
     o=x[['OddHome','OddDraw','OddAway']].values.astype(float); ok=(o>1).all(1)&~np.isnan(o).any(1)
     new=(x.date>pd.Timestamp(CUT)).values; t=Y>=2019
+    start=pd.to_datetime(np.where(x.date.dt.month>=7,x.date.dt.year,x.date.dt.year-1).astype(str)+'-08-01')
+    early=((x.date-start).dt.days<=42).values
     S={'every match in the test window':t,
        'matches that carry odds (the public set)':t&ok,
-       'matches the fill added':new}
+       'matches the fill added':new,
+       'first six weeks of a season':t&early}
     R={'window':[int(x.date[Y>=2019].min().year),str(x.date.max().date())],'cut':CUT,'slices':{}}
     for name,m in S.items():
         g=m&~np.isnan(P['v6 engine'][:,0])
