@@ -15,6 +15,28 @@ missing ClubElo value as a flag rather than a hole.
 Usage: clubfill.py [CACHE_DIR]   (default: ../cache, the folder refresh.sh uses)
 """
 import csv, os, sys, urllib.request
+"""Fills the club gap from Football-Data.co.uk.
+
+The aggregate (xgabora/Club-Football-Match-Data) has not been pushed since early
+September 2026, so its copy of the current season stops there. Football-Data.co.uk
+is the same upstream it was built from and updates every week, so this appends the
+matches the aggregate is missing, in the same columns, and leaves everything else
+alone.
+
+Team names, division codes and the shots-on-target columns line up exactly with the
+aggregate, so a club keeps one identity and one rating. ClubElo columns are not in
+these files, so HomeElo and AwayElo are left empty; the model already treats a
+missing ClubElo value as a flag rather than a hole.
+
+Usage: clubfill.py [CACHE_DIR]   (default: ../cache, the folder refresh.sh uses)
+
+Set XG=1 to feed real expected goals into the target columns where the source has
+them (the 2026/27 files carry HxG/AxG; earlier seasons do not). The rating stream
+is calibrated on shots on target, so the xG figures are multiplied by the ratio of
+the two scales measured on the overlap, which keeps one match moving a rating by
+about the same amount whichever column it came from. Without XG=1 nothing changes.
+"""
+import csv, os, sys, urllib.request
 from datetime import date
 
 DIVISIONS = ['E0', 'E1', 'E2', 'E3', 'EC', 'SC0', 'SC1', 'SC2', 'SC3',
@@ -30,6 +52,15 @@ def season_code(day):
     year, month = day.year, day.month
     first = year if month >= 7 else year - 1
     return '%02d%02d' % (first % 100, (first + 1) % 100)
+
+
+def num(text):
+    """A source cell as a float, or None when it is empty or not a number."""
+    try:
+        value = float((text or '').strip())
+        return value if value == value else None
+    except (TypeError, ValueError):
+        return None
 
 
 def iso(text):
@@ -90,6 +121,8 @@ def main():
                     'FTHome': row.get('FTHG'), 'FTAway': row.get('FTAG'),
                     'HomeTarget': row.get('HST'), 'AwayTarget': row.get('AST'),
                     'HomeElo': '', 'AwayElo': '',
+                    '_hst': row.get('HST'), '_ast': row.get('AST'),
+                    '_hxg': row.get('HxG'), '_axg': row.get('AxG'),
                 })
             if fresh:
                 print('  %s %s: %d matches' % (season, division, fresh))
@@ -97,6 +130,24 @@ def main():
         print('Nothing newer than the aggregate. Nothing appended.')
         return 0
     added.sort(key=lambda r: (r['MatchDate'], r['Division']))
+    if os.environ.get('XG') == '1':
+        both = [r for r in added if num(r['_hst']) is not None and num(r['_hxg']) is not None
+                and num(r['_ast']) is not None and num(r['_axg']) is not None]
+        if both:
+            scale = sum(num(r['_hst']) + num(r['_ast']) for r in both) / sum(num(r['_hxg']) + num(r['_axg']) for r in both)
+            used = 0
+            for r in added:
+                if num(r['_hxg']) is not None and num(r['_axg']) is not None:
+                    r['HomeTarget'] = round(num(r['_hxg']) * scale, 3)
+                    r['AwayTarget'] = round(num(r['_axg']) * scale, 3)
+                    used += 1
+            print('Real xG on %d of %d appended matches, scaled by %.3f to the shots-on-target units the ratings use.'
+                  % (used, len(added), scale))
+        else:
+            print('XG=1 but the source carries no xG for these matches; keeping shots on target.')
+    for r in added:
+        for k in ('_hst', '_ast', '_hxg', '_axg'):
+            r.pop(k, None)
     with open(path, 'w', newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=columns, extrasaction='ignore')
         writer.writeheader()
