@@ -57,7 +57,7 @@ The page shows the date the ratings run to next to the team picker, and `node ap
 
 A GitHub Actions workflow, `.github/workflows/refresh.yml`, runs `refresh.sh` every Monday and commits the rebuilt ratings and page, so the published site follows the new results without anyone touching it. It can also be run by hand from the Actions tab. `backtest.sh` repeats the whole test suite (about 15 minutes).
 
-The workflow refuses to publish stale numbers. `src/freshness.py` compares the newest match at the source, in the rebuild and in the repository. If the rebuild has not advanced, the job fails and opens an issue titled "Data has not advanced" instead of committing, so a dead or lagging source is visible rather than silent. A red run means one of two things: the source itself has stopped, or the pipeline is behind it.
+The workflow will not publish a rebuild that is behind its source. `src/freshness.py` compares the newest match at the source, in the rebuild and in the repository. A quiet week, where no source has anything newer than the committed data, is a green run that commits nothing. The job fails, and opens an issue, only when a source holds results the rebuild failed to use, or when the cross-check disagrees with football-data.org. So a red run always means something is actually wrong.
 
 ## What it has scored
 
