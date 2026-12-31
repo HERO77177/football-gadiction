@@ -3,6 +3,7 @@
 import numpy as np, pandas as pd, math, os
 from collections import defaultdict, deque
 CACHE=os.environ.get('QA_DATA','../../cache')
+REANCHOR=float(os.environ.get('REANCHOR') or 0)   # when a club changes division, pull its rating this far toward the new division's baseline
 ELO_K={'wc':60,'cont':50,'qual':40,'other':30,'fr':20}
 def kind(t):
     if t=='Friendly': return 'fr'
@@ -27,9 +28,14 @@ class Team:
         s.elo=elo; s.a=off; s.d=off; s.sa=off*.8; s.sd=off*.8; s.n=0; s.ns=0; s.last=None; s.rec=deque(maxlen=60); s.eh=[]; s.ms={8:elo}; s.lastbad=None; s.lastbig=None
 def build(d,P,club=False,state=False):
     T={}; H2H=defaultdict(lambda:deque(maxlen=10)); mu=defaultdict(lambda:math.log(1.32)); ha=defaultdict(lambda:.25); smu=defaultdict(lambda:math.log(4.4)); sha=defaultdict(lambda:.2); out=[]
+    LASTLG={}
     def tm(k,lg):
         if k not in T:
             t=TIER.get(lg,0) if club else 1; T[k]=Team(1500-120*t if club else 1400,(-.18*t if club else -.35))
+        elif club and REANCHOR>0 and LASTLG.get(k)!=lg:
+            t=T[k]; base=1500-120*TIER.get(lg,0); off=-.18*TIER.get(lg,0)
+            t.elo+=REANCHOR*(base-t.elo); t.a+=REANCHOR*(off-t.a); t.d+=REANCHOR*(off-t.d)
+        LASTLG[k]=lg
         return T[k]
     def feats(t,day):
         f={}; r=t.rec
