@@ -4,7 +4,7 @@ import numpy as np, pandas as pd, math, os
 from collections import defaultdict, deque
 CACHE=os.environ.get('QA_DATA','../../cache')
 REANCHOR=float(os.environ.get('REANCHOR') or 0)   # when a club changes division, pull its rating this far toward the new division's baseline. Tested at 0.35: better on every slice, but every week-blocked interval straddled zero, so it stays off until the evidence is bigger
-SHRINK=float(os.environ.get('SHRINK') or 0)   # at the start of a new season, pull a club's rating this far toward its division baseline: squad turnover is invisible over the summer
+SHRINK=float(os.environ.get('SHRINK') or 0)   # at the start of a new season, pull a club's rating this far toward its division baseline: squad turnover is invisible over the summer. Tested at 0.15: better on every slice, but every week-blocked interval straddled zero, so it stays off until the evidence is bigger
 ELO_K={'wc':60,'cont':50,'qual':40,'other':30,'fr':20}
 def kind(t):
     if t=='Friendly': return 'fr'
