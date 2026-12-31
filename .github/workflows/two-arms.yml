@@ -1,0 +1,79 @@
+name: Two arms
+
+# Runs the club model twice under two settings and scores the two sets of
+# predictions against each other match by match, so a change is judged by a
+# paired interval rather than by two rounded headlines. It never commits.
+#
+# Inputs are the settings for each arm: reanchor and shrink, as in backtest.yml.
+
+on:
+  workflow_dispatch:
+    inputs:
+      reanchor_a:
+        description: "arm A: promotion/relegation re-anchoring, 0 = off"
+        required: false
+        default: "0"
+      shrink_a:
+        description: "arm A: season-boundary shrinkage, 0 = off"
+        required: false
+        default: "0"
+      reanchor_b:
+        description: "arm B: promotion/relegation re-anchoring, 0 = off"
+        required: false
+        default: "0.35"
+      shrink_b:
+        description: "arm B: season-boundary shrinkage, 0 = off"
+        required: false
+        default: "0"
+
+permissions:
+  contents: read
+
+jobs:
+  arms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install requirements
+        run: pip install -r requirements.txt
+
+      - name: Download results and refit
+        run: sh refresh.sh
+
+      - name: Arm A
+        env:
+          REANCHOR: ${{ inputs.reanchor_a }}
+          SHRINK: ${{ inputs.shrink_a }}
+        run: |
+          cd src && export QA_DATA="$PWD/../cache" OLD="$PWD/../old" && G=../cache/gmd/data/final
+          python3 test.py club $G
+          cp ../cache/test_club.pkl ../cache/arm_a.pkl
+
+      - name: Arm B
+        env:
+          REANCHOR: ${{ inputs.reanchor_b }}
+          SHRINK: ${{ inputs.shrink_b }}
+        run: |
+          cd src && export QA_DATA="$PWD/../cache" OLD="$PWD/../old" && G=../cache/gmd/data/final
+          python3 test.py club $G
+          cp ../cache/test_club.pkl ../cache/arm_b.pkl
+
+      - name: Compare the two arms
+        env:
+          ARM_A: ../cache/arm_a.pkl
+          ARM_B: ../cache/arm_b.pkl
+          ARM_A_LABEL: "reanchor ${{ inputs.reanchor_a }} shrink ${{ inputs.shrink_a }}"
+          ARM_B_LABEL: "reanchor ${{ inputs.reanchor_b }} shrink ${{ inputs.shrink_b }}"
+        run: cd src && export QA_DATA="$PWD/../cache" && python3 ab.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: two-arms
+          path: out/ab.json
