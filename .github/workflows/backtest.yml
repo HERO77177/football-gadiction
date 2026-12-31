@@ -1,0 +1,41 @@
+name: Backtest
+
+# Repeats the whole test suite on demand and keeps the result as an artifact.
+# It never commits anything: it exists so a change can be measured before it is
+# believed. Run it from the Actions tab, then compare out/test_*.json with the
+# copy in the repository.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install requirements
+        run: pip install -r requirements.txt
+
+      - name: Download results and refit
+        run: sh refresh.sh
+
+      - name: Repeat the test suite
+        run: sh backtest.sh
+
+      - name: List the results
+        run: ls -l out/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backtest-results
+          path: out/
